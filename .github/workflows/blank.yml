@@ -27,16 +27,23 @@ jobs:
         run: |
           echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+
           mkdir -p "$HOME/android-cmdline"
           cd "$HOME/android-cmdline"
+
           curl -L https://dl.google.com/android/repository/commandlinetools-linux-12266719_latest.zip -o tools.zip
           unzip -q tools.zip
-          mkdir -p /usr/local/lib/android/sdk/cmdline-tools/latest
-          mv cmdline-tools/* /usr/local/lib/android/sdk/cmdline-tools/latest/
+
+          mkdir -p /usr/local/lib/android/sdk/cmdline-tools
+          rm -rf /usr/local/lib/android/sdk/cmdline-tools/latest
+          mv cmdline-tools /usr/local/lib/android/sdk/cmdline-tools/latest
+
           echo "/usr/local/lib/android/sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           echo "/usr/local/lib/android/sdk/platform-tools" >> "$GITHUB_PATH"
-          yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/usr/local/lib/android/sdk --licenses
-          /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/usr/local/lib/android/sdk "platforms;android-35" "build-tools;35.0.0"
+
+          yes | sdkmanager --sdk_root=/usr/local/lib/android/sdk --licenses
+
+          sdkmanager --sdk_root=/usr/local/lib/android/sdk "platforms;android-35" "build-tools;35.0.0"
 
       - name: Configurar Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
