@@ -1,4 +1,4 @@
-name: Verificar Projeto Android 1.4
+name: Conferir Configuracoes Android 1.4
 
 on:
   push:
@@ -17,37 +17,26 @@ jobs:
       - name: Baixar projeto
         uses: actions/checkout@v4
 
-      - name: Conferir arquivo ZIP
-        run: |
-          echo "===== ARQUIVO ZIP ====="
-          ls -lh
-
-          echo "===== CONTEUDO DO ZIP ====="
-          unzip -l AutoVideo-Afiliado-1.4-Projeto-Android-para-compilar.zip
-
       - name: Extrair projeto
         run: |
           mkdir -p projeto
           unzip -q AutoVideo-Afiliado-1.4-Projeto-Android-para-compilar.zip -d projeto
 
-      - name: Mostrar estrutura do projeto
+      - name: Mostrar configuracoes
         run: |
-          echo "===== PASTAS E ARQUIVOS ====="
-          find projeto -maxdepth 8 -type f | sort
+          PASTA="projeto/AutoVideo-Afiliado-1.4-Android"
 
-          echo "===== ARQUIVOS IMPORTANTES ====="
-          find projeto -type f \( \
-            -name "gradlew" -o \
-            -name "build.gradle" -o \
-            -name "build.gradle.kts" -o \
-            -name "settings.gradle" -o \
-            -name "settings.gradle.kts" -o \
-            -name "gradle-wrapper.properties" \
-          \)
+          echo "===== BUILD.GRADLE PRINCIPAL ====="
+          cat "$PASTA/build.gradle"
 
-      - name: Salvar diagnostico
-        uses: actions/upload-artifact@v4
-        with:
-          name: Diagnostico-Projeto-Android-1.4
-          path: projeto/
-          if-no-files-found: error
+          echo "===== APP BUILD.GRADLE ====="
+          cat "$PASTA/app/build.gradle"
+
+          echo "===== SETTINGS.GRADLE ====="
+          cat "$PASTA/settings.gradle"
+
+          echo "===== GRADLE.PROPERTIES ====="
+          cat "$PASTA/gradle.properties"
+
+          echo "===== LEIA-ME ====="
+          cat "$PASTA/LEIA-ME-COMPILACAO.txt"
