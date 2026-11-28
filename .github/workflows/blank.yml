@@ -24,45 +24,31 @@ jobs:
           java-version: '17'
 
       - name: Instalar Android SDK
+        shell: bash
         run: |
-          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          set -e
+
+          SDK="/usr/local/lib/android/sdk"
+          TOOLS="$SDK/cmdline-tools/latest"
+
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$TOOLS/bin" >> "$GITHUB_PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
 
           mkdir -p "$HOME/android-cmdline"
           cd "$HOME/android-cmdline"
 
-          curl -L https://dl.google.com/android/repository/commandlinetools-linux-12266719_latest.zip -o tools.zip
+          curl -fL https://dl.google.com/android/repository/commandlinetools-linux-12266719_latest.zip -o tools.zip
           unzip -q tools.zip
 
-          mkdir -p /usr/local/lib/android/sdk/cmdline-tools
-          rm -rf /usr/local/lib/android/sdk/cmdline-tools/latest
-          mv cmdline-tools /usr/local/lib/android/sdk/cmdline-tools/latest
+          mkdir -p "$SDK/cmdline-tools"
+          rm -rf "$TOOLS"
+          mv cmdline-tools "$TOOLS"
 
-          echo "/usr/local/lib/android/sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          echo "/usr/local/lib/android/sdk/platform-tools" >> "$GITHUB_PATH"
+          SDKMANAGER="$TOOLS/bin/sdkmanager"
 
-          yes | sdkmanager --sdk_root=/usr/local/lib/android/sdk --licenses
+          yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses
+          "$SDKMANAGER" --sdk_root="$SDK" "platforms;android-35" "build-tools;35.0.0"
 
-          sdkmanager --sdk_root=/usr/local/lib/android/sdk "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Configurar Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
-      - name: Extrair projeto Android
-        run: |
-          mkdir -p projeto
-          unzip -q AutoVideo-Afiliado-1.4-Projeto-Android-para-compilar.zip -d projeto
-
-      - name: Compilar APK
-        run: |
-          PASTA="projeto/AutoVideo-Afiliado-1.4-Android"
-          gradle -p "$PASTA" assembleDebug --stacktrace
-
-      - name: Salvar APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: AutoVideo-Afiliado-1.4-APK
-          path: projeto/AutoVideo-Afiliado-1.4-Android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+      -
