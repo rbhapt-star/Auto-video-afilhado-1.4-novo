@@ -24,10 +24,11 @@ jobs:
           java-version: '17'
 
       - name: Configurar Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Instalar Android 35
+        shell: bash
         run: |
+          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          echo "/usr/local/lib/android/sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "/usr/local/lib/android/sdk/platform-tools" >> "$GITHUB_PATH"
           yes | sdkmanager --licenses
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
@@ -44,10 +45,10 @@ jobs:
       - name: Compilar APK
         run: |
           PASTA="projeto/AutoVideo-Afiliado-1.4-Android"
-          gradle -p "$PASTA" assembleDebug
+          gradle -p "$PASTA" assembleDebug --stacktrace
 
-      - name: Enviar APK
+      - name: Salvar APK
         uses: actions/upload-artifact@v4
         with:
           name: AutoVideo-Afiliado-1.4-APK
-          path: projeto/AutoVideo-Afiliado-1.4-Android/app/build/outputs/apk/debug/app-debug.apk
+          path: projeto/
